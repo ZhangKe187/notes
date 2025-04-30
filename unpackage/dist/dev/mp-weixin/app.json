@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/book/index"
+  ],
+  "subPackages": [],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "Hello",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "color": "#777777",
+    "selectedColor": "#42b983",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "计划",
+        "iconPath": "static/tabbar/index_off.png",
+        "selectedIconPath": "static/tabbar/index_on.png"
+      },
+      {
+        "pagePath": "pages/book/index",
+        "text": "菜谱",
+        "iconPath": "static/tabbar/book_off.png",
+        "selectedIconPath": "static/tabbar/book_on.png"
+      }
+    ]
+  },
+  "usingComponents": {}
+}
