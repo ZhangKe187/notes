@@ -1,48 +1,175 @@
 <template>
-	<view class="index">
-		<scroll-view scroll-y class="menu flex_fdc" enable-flex v-if="data.length>0">
-			<view class="menu_item flex_jc_ac fs28" v-for="(item,index) in data" :key="item.id" :class="{'menu_active':index==active,'btr20':index==active+1,'bbr20':index==active-1}" @click="active = index">
-				{{item.name}}
-			</view>
-			<view class="flex1 menu_last" :class="{'btr20':active==data.length-1}"></view>
-		</scroll-view>
-		<scroll-view scroll-y class="content flex1">
-			<block v-if="content">
-				<view class="fs30">{{content.name}}</view>
-				<view class="content_item mt30" v-for="item in content.children">
-					<u--image :src="item.image" width="160rpx" height="160rpx" radius="10"></u--image>
-					<view class="flex1 ml20 pt20 pb20">
-						<view class="fs28">{{item.name}}</view>
-					</view>
+	<view class="page">
+		<!-- 顶部介绍 -->
+		<view class="hero">
+			<view class="hero-title">今天吃什么</view>
+			<view class="hero-sub">家常菜、减脂餐、早餐，都有好选择</view>
+		</view>
+
+		<!-- 左侧分类 + 右侧菜谱列表 -->
+		<view class="catalog">
+			<scroll-view scroll-y class="menu">
+				<view v-if="categories.length === 0 && !loading" class="menu-empty">暂无分类</view>
+
+				<view
+					v-for="category in categories"
+					:key="category.id"
+					class="menu-item"
+					:class="{ active: category.id === activeId }"
+					@click="selectCategory(category)"
+				>
+					<view class="menu-name">{{ category.name }}</view>
+					<view class="menu-count">{{ category.recipeCount }}</view>
 				</view>
-			</block>
-			<view v-if="!content" style="overflow: hidden;">
-				<u-empty :show="!content" text="暂无内容" marginTop="100"></u-empty>
-			</view>
-		</scroll-view>
+			</scroll-view>
+
+			<scroll-view scroll-y class="content">
+				<view v-if="loading" class="loading">加载中...</view>
+
+				<block v-else>
+					<view v-if="currentCategory" class="content-head">
+						<view class="content-title">{{ currentCategory.name }}</view>
+						<view class="content-count">{{ recipes.length }} 道</view>
+					</view>
+
+					<view
+						v-for="recipe in recipes"
+						:key="recipe.id"
+						class="recipe-card"
+						@click="goDetail(recipe)"
+					>
+						<image
+							v-if="recipe.image"
+							class="recipe-image"
+							:src="resolveImageUrl(recipe.image)"
+							mode="aspectFill"
+							lazy-load
+						/>
+						<view v-else class="recipe-image recipe-image-empty">
+							<u-icon name="photo" size="30" color="#c4cad3"></u-icon>
+						</view>
+
+						<view class="recipe-info">
+							<view class="recipe-name">{{ recipe.name }}</view>
+
+							<view class="recipe-tags">
+								<text
+									v-for="category in recipe.categories"
+									:key="category.id"
+									class="recipe-tag"
+								>
+									{{ category.name }}
+								</text>
+							</view>
+
+							<view class="recipe-meta">
+								<text>{{ recipe.cookTime }} 分钟</text>
+								<text>{{ recipe.calories }} 千卡</text>
+							</view>
+						</view>
+
+						<view class="recipe-arrow">
+							<u-icon name="arrow-right" size="14" color="#c4cad3"></u-icon>
+						</view>
+					</view>
+
+					<view v-if="recipes.length === 0" class="empty-wrap">
+						<u-empty text="这个分类还没有菜谱" mode="list" marginTop="60"></u-empty>
+					</view>
+				</block>
+			</scroll-view>
+		</view>
 	</view>
 </template>
 
 <script>
-	export default{
-		data(){
-			return{
-				data:[],
-				active:0,
+	import { resolveImageUrl } from '@/common/image.js'
+
+	export default {
+		data() {
+			return {
+				categories: [],
+				activeId: null,
+				recipes: [],
+				loading: false
 			}
 		},
-		computed:{
-			content(){
-				return this.data[this.active]||''
+		computed: {
+			currentCategory() {
+				return this.categories.find(item => item.id === this.activeId) || null
 			}
 		},
 		onLoad() {
-			this.getData()
+			this.loadCategories()
 		},
-		methods:{
-			getData(){
-				this.$api.getBook().then(res=>{
-					this.data = res
+		onPullDownRefresh() {
+			this.loadCategories().finally(() => {
+				uni.stopPullDownRefresh()
+			})
+		},
+		methods: {
+			resolveImageUrl,
+
+			async loadCategories() {
+				this.loading = true
+
+				try {
+					const list = await this.$api.getCategories()
+					this.categories = list || []
+
+					if (this.categories.length === 0) {
+						this.activeId = null
+						this.recipes = []
+						return
+					}
+
+					// 当前分类仍然存在就保留，否则默认选第一个
+					const currentExists = this.categories.some(item => item.id === this.activeId)
+					if (!currentExists) {
+						this.activeId = this.categories[0].id
+					}
+
+					await this.loadRecipes(true)
+				} catch (error) {
+					// 错误提示已在请求封装里统一处理
+				} finally {
+					this.loading = false
+				}
+			},
+
+			async loadRecipes(silentLoading = false) {
+				if (!this.activeId) {
+					this.recipes = []
+					return
+				}
+
+				if (!silentLoading) {
+					this.loading = true
+				}
+
+				try {
+					const list = await this.$api.getRecipes({ categoryId: this.activeId })
+					this.recipes = list || []
+				} catch (error) {
+					// 错误提示已在请求封装里统一处理
+				} finally {
+					if (!silentLoading) {
+						this.loading = false
+					}
+				}
+			},
+
+			selectCategory(category) {
+				if (this.activeId === category.id) return
+
+				this.activeId = category.id
+				this.recipes = []
+				this.loadRecipes()
+			},
+
+			goDetail(recipe) {
+				uni.navigateTo({
+					url: `/pages/book/detail?id=${recipe.id}`
 				})
 			}
 		}
@@ -50,40 +177,203 @@
 </script>
 
 <style scoped lang="scss">
-	.index{
-		height: 100vh;
+	.page {
 		display: flex;
+		flex-direction: column;
+		height: 100vh;
+		overflow: hidden;
+		background-color: #f5f7fa;
 	}
-	.menu{
-		width: 200rpx;
-		height: 100%;
-		background-color: #ffffff;
-		align-items: flex-start;
-		.menu_item{
-			height: 90rpx;
-			width: 100%;
-			background-color: #f7f7f7;
-		}
-		.menu_active{
-			background-color: #ffffff;
-		}
-		.menu_last{
-			background-color: #f7f7f7;
-			width: 100%;
-		}
+
+	.hero {
+		flex-shrink: 0;
+		padding: 38rpx 32rpx 34rpx;
+		background: linear-gradient(135deg, #FA9C2B, #E8820C);
+		border-radius: 0 0 36rpx 36rpx;
 	}
-	.content{
-		padding: 30rpx;
+
+	.hero-title {
+		font-size: 42rpx;
+		font-weight: 700;
+		color: #ffffff;
+		letter-spacing: 2rpx;
+	}
+
+	.hero-sub {
+		margin-top: 12rpx;
+		font-size: 24rpx;
+		color: rgba(255, 255, 255, 0.82);
+	}
+
+	.catalog {
+		display: flex;
+		flex: 1;
+		overflow: hidden;
+	}
+
+	.menu {
+		flex-shrink: 0;
+		width: 188rpx;
 		height: 100%;
+		padding-top: 14rpx;
+		background-color: #eef1f5;
 		box-sizing: border-box;
-		.content_item{
-			display: flex;
-		}
 	}
-	.btr20{
-		border-top-right-radius: 20rpx;
+
+	.menu-empty {
+		padding: 40rpx 20rpx;
+		font-size: 24rpx;
+		color: #9aa0a8;
+		text-align: center;
 	}
-	.bbr20{
-		border-bottom-right-radius: 20rpx;
+
+	.menu-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 24rpx 18rpx;
+		margin: 8rpx 12rpx;
+		font-size: 26rpx;
+		color: #606266;
+		border-radius: 18rpx;
+	}
+
+	.menu-item.active {
+		font-weight: 600;
+		color: #E8820C;
+		background-color: #ffffff;
+		box-shadow: 0 8rpx 20rpx rgba(31, 45, 61, 0.06);
+	}
+
+	.menu-name {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.menu-count {
+		flex-shrink: 0;
+		min-width: 32rpx;
+		height: 32rpx;
+		margin-left: 6rpx;
+		font-size: 20rpx;
+		line-height: 32rpx;
+		color: #9aa0a8;
+		text-align: center;
+		background-color: #e2e6eb;
+		border-radius: 16rpx;
+	}
+
+	.menu-item.active .menu-count {
+		color: #E8820C;
+		background-color: #FFF4E5;
+	}
+
+	.content {
+		flex: 1;
+		height: 100%;
+		padding: 24rpx;
+		box-sizing: border-box;
+	}
+
+	.content-head {
+		display: flex;
+		align-items: baseline;
+		margin-bottom: 20rpx;
+	}
+
+	.content-title {
+		font-size: 34rpx;
+		font-weight: 600;
+		color: #1f2d3d;
+	}
+
+	.content-count {
+		margin-left: 12rpx;
+		font-size: 24rpx;
+		color: #9aa0a8;
+	}
+
+	.recipe-card {
+		display: flex;
+		align-items: center;
+		padding: 20rpx;
+		margin-bottom: 20rpx;
+		background-color: #ffffff;
+		border-radius: 24rpx;
+		box-shadow: 0 8rpx 24rpx rgba(31, 45, 61, 0.05);
+	}
+
+	.recipe-image {
+		flex-shrink: 0;
+		width: 176rpx;
+		height: 176rpx;
+		border-radius: 18rpx;
+	}
+
+	.recipe-image-empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: #f1f4f8;
+	}
+
+	.recipe-info {
+		flex: 1;
+		min-width: 0;
+		padding: 0 16rpx 0 22rpx;
+	}
+
+	.recipe-name {
+		font-size: 30rpx;
+		font-weight: 600;
+		line-height: 1.4;
+		color: #1f2d3d;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.recipe-tags {
+		display: flex;
+		flex-wrap: wrap;
+		margin-top: 12rpx;
+	}
+
+	.recipe-tag {
+		padding: 4rpx 12rpx;
+		margin: 0 8rpx 8rpx 0;
+		font-size: 20rpx;
+		color: #E8820C;
+		background-color: #FFF4E5;
+		border-radius: 8rpx;
+	}
+
+	.recipe-meta {
+		display: flex;
+		margin-top: 10rpx;
+		font-size: 22rpx;
+		color: #9aa0a8;
+	}
+
+	.recipe-meta text {
+		margin-right: 20rpx;
+	}
+
+	.recipe-arrow {
+		flex-shrink: 0;
+		padding-left: 4rpx;
+	}
+
+	.loading {
+		padding: 80rpx 0;
+		font-size: 26rpx;
+		color: #9aa0a8;
+		text-align: center;
+	}
+
+	.empty-wrap {
+		padding-top: 40rpx;
 	}
 </style>

@@ -1,41 +1,84 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+	"pages": [ // 页面数组，第一项是启动页
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "计划"
+				"navigationBarTitleText": "待办",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
 			}
 		},
 		{
 			"path": "pages/book/index",
 			"style": {
-				"navigationBarTitleText": "菜谱"
+				"navigationBarTitleText": "菜谱",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+			}
+		},
+		{
+			"path": "pages/book/detail",
+			"style": {
+				"navigationBarTitleText": "菜谱详情"
+			}
+		},
+		{
+			"path": "pages/mine/index",
+			"style": {
+				"navigationBarTitleText": "我的"
+			}
+		},
+		{
+			"path": "pages/login/index",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/mine/favorites",
+			"style": {
+				"navigationBarTitleText": "我的收藏",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+			}
+		},
+		{
+			"path": "pages/mine/profile",
+			"style": {
+				"navigationBarTitleText": "编辑资料"
 			}
 		}
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "Hello",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
+		"navigationBarTitleText": "小张便签",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#f5f7fa"
 	},
 	"uniIdRouter": {},
 	"tabBar": {
-		"color":"#777777",
-		"selectedColor":"#42b983",
-		"backgroundColor":"#ffffff",
-		"list":[
+		"color": "#8a8f99",
+		"selectedColor": "#FA9C2B",
+		"backgroundColor": "#ffffff",
+		"borderStyle": "white",
+		"list": [
 			{
-				"pagePath":"pages/index/index",
-				"text":"计划",
+				"pagePath": "pages/index/index",
+				"text": "待办",
 				"iconPath": "static/tabbar/index_off.png",
 				"selectedIconPath": "static/tabbar/index_on.png"
 			},
 			{
-				"pagePath":"pages/book/index",
-				"text":"菜谱",
+				"pagePath": "pages/book/index",
+				"text": "菜谱",
 				"iconPath": "static/tabbar/book_off.png",
 				"selectedIconPath": "static/tabbar/book_on.png"
+			},
+			{
+				"pagePath": "pages/mine/index",
+				"text": "我的",
+				"iconPath": "static/tabbar/my_off.png",
+				"selectedIconPath": "static/tabbar/my_on.png"
 			}
 		]
 	}

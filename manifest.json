@@ -1,7 +1,7 @@
 {
-    "name" : "myMiniprogram",
+    "name" : "小张便签",
     "appid" : "__UNI__BED3F3A",
-    "description" : "",
+    "description" : "待办清单与菜谱管理小程序",
     "versionName" : "1.0.1",
     "versionCode" : 101,
     "transformPx" : false,
@@ -52,7 +52,8 @@
     "mp-weixin" : {
         "appid" : "wx3aaf4a5a6289b796",
         "setting" : {
-            "urlCheck" : false
+            "urlCheck" : false,
+            "minified" : true
         },
         "usingComponents" : true
     },
