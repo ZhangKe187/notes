@@ -1,5 +1,5 @@
 /* 小张便签官网 - 交互脚本
- * 纯原生实现，无第三方依赖，也不请求后端接口。
+ * 纯原生实现，无第三方依赖；只额外请求一次版本号接口（失败则静默隐藏）。
  */
 (function () {
   'use strict'
@@ -117,6 +117,29 @@
       qrImage.hidden = true
       if (qrHint) qrHint.hidden = false
     }
+  }
+
+  /* ---------- 页脚版本号：读接口，失败就不显示 ---------- */
+  var versionNodes = document.querySelectorAll('[data-version]')
+  var versionWrap = document.getElementById('footerVersion')
+
+  if (versionNodes.length && window.fetch) {
+    fetch('https://api.corezhang.com/api/client/versions/latest')
+      .then(function (res) {
+        return res.json()
+      })
+      .then(function (payload) {
+        var version = payload && payload.data && payload.data.version
+        if (!version) return
+
+        Array.prototype.forEach.call(versionNodes, function (node) {
+          node.textContent = 'v' + version
+        })
+        if (versionWrap) versionWrap.hidden = false
+      })
+      .catch(function () {
+        /* 接口不可用时保持隐藏，不影响页面其它功能 */
+      })
   }
 
   /* ---------- 页脚年份 ---------- */

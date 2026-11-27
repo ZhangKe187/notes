@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小张便签 - 待办清单与菜谱管理</title>
-  <meta name="description" content="小张便签是一款结合待办清单与菜谱管理的微信小程序，支持照片图文菜谱、食材清单、收藏与数据统计。" />
+  <title>小张便签 - 便签、待办与菜谱管理</title>
+  <meta name="description" content="小张便签是一款结合便签、待办清单与菜谱管理的微信小程序：支持富文本便签、待办清单、图文菜谱、食材清单一键生成买菜待办、点菜与菜单分享，后台提供完整的数据概览。" />
   <meta name="theme-color" content="#FA9C2B" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="小张便签" />
-  <meta property="og:title" content="小张便签 - 待办清单与菜谱管理" />
-  <meta property="og:description" content="待办清单 × 菜谱管理，一个小程序全搞定。" />
+  <meta property="og:title" content="小张便签 - 便签、待办与菜谱管理" />
+  <meta property="og:description" content="便签 × 待办 × 菜谱，一个顺手的小程序。" />
   <meta property="og:url" content="https://corezhang.com/" />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -57,10 +57,10 @@
       <div class="container hero-inner">
         <div class="hero-copy reveal">
           <span class="badge">微信小程序 + Web 后台</span>
-          <h1>待办清单 × 菜谱管理<br />一个小程序全搞定</h1>
+          <h1>便签 · 待办 · 菜谱<br />记录生活里的小事</h1>
           <p class="hero-desc">
-            记录每天要做的事，收藏想做的菜。图文菜谱、食材清单、分类整理与使用统计，
-            都放在一个顺手的地方。
+            随手记一条便签、管好每天要做的事、收藏想做的菜。图文菜谱、食材清单一键生成买菜待办、
+            点菜后把菜单分享给朋友，都在一个顺手的地方。
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://admin.corezhang.com">进入后台管理</a>
@@ -78,20 +78,17 @@
             <div class="phone-notch"></div>
             <div class="phone-screen">
               <div class="phone-header">
-                <span class="phone-title">今日待办</span>
+                <span class="phone-title">便签</span>
                 <span class="phone-date" data-today>今天</span>
               </div>
-              <div class="todo-item done">
-                <span class="todo-check">✓</span>
-                <span class="todo-text">去菜市场买食材</span>
+              <div class="phone-group">今天 · 2 条</div>
+              <div class="note-row">
+                <strong>周末买菜清单</strong>
+                <span class="note-meta">21:20 蓝莓少许、牛奶 250ml、燕麦片 50g</span>
               </div>
-              <div class="todo-item">
-                <span class="todo-check"></span>
-                <span class="todo-text">整理本周菜谱</span>
-              </div>
-              <div class="todo-item">
-                <span class="todo-check"></span>
-                <span class="todo-text">给晚饭拍照存档</span>
+              <div class="note-row">
+                <strong>读书笔记</strong>
+                <span class="note-meta">16:08 摘抄：<em class="note-accent">慢慢来，比较快</em></span>
               </div>
               <div class="phone-card">
                 <div class="phone-card-cover"></div>
@@ -116,7 +113,20 @@
           <p>轻量、够用，不堆功能。</p>
         </div>
 
-        <div class="grid grid-4">
+        <div class="grid grid-3">
+          <article class="card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                <path d="M9 9h6" />
+                <path d="M9 13h6" />
+                <path d="M9 17h4" />
+              </svg>
+            </div>
+            <h3>便签</h3>
+            <p>写下的每条便签按日期自动分组。选中文字可以加粗、换成六种颜色，标题和正文分开记，更像真正的记事本。</p>
+          </article>
+
           <article class="card reveal">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -125,7 +135,7 @@
               </svg>
             </div>
             <h3>待办清单</h3>
-            <p>新增、编辑、勾选完成，进行中与已完成分开看，永远不会漏掉一件小事。</p>
+            <p>新增、编辑、勾选完成，进行中与已完成分开看；左滑即可删除，永远不会漏掉一件小事。</p>
           </article>
 
           <article class="card reveal">
@@ -138,7 +148,21 @@
               </svg>
             </div>
             <h3>菜谱管理</h3>
-            <p>分类、封面、食材清单、图文步骤一应俱全，后台编辑好，小程序立即看到。</p>
+            <p>分类、封面、食材清单、图文步骤一应俱全，支持关键字搜索，后台编辑好小程序立即看到。</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="12" r="2.2" />
+                <circle cx="17" cy="6" r="2.2" />
+                <circle cx="17" cy="18" r="2.2" />
+                <path d="m8 11 7-4" />
+                <path d="m8 13 7 4" />
+              </svg>
+            </div>
+            <h3>点菜与分享</h3>
+            <p>把想吃的菜加入菜单，一键生成可分享的菜单页；每日首次免费分享，超出后可看激励视频继续分享。</p>
           </article>
 
           <article class="card reveal">
@@ -160,8 +184,8 @@
                 <path d="M22 20H2" />
               </svg>
             </div>
-            <h3>数据统计</h3>
-            <p>近 7 天活跃趋势、菜谱访问排行，后台一眼看清哪些内容真的被使用。</p>
+            <h3>数据概览</h3>
+            <p>用户、便签、待办、菜谱、菜单、收藏六项总数，近 7 天活跃趋势，以及全部时间的菜谱访问排行。</p>
           </article>
         </div>
       </div>
@@ -189,7 +213,7 @@
               <span class="entry-arrow">→</span>
             </div>
             <h3>后台管理</h3>
-            <p>编辑菜谱、管理分类、查看用户与统计数据。</p>
+            <p>编辑菜谱与分类、查看用户、意见反馈、点菜菜单、版本更新与数据概览。</p>
             <span class="entry-host">admin.corezhang.com</span>
           </a>
 
@@ -240,22 +264,22 @@
           <span class="section-tag">关于</span>
           <h2>一个小而完整的个人项目</h2>
           <p class="about-text">
-            小张便签最初只是想把「每天要做的事」和「想做的菜」放在一起。
-            它由三个部分组成：微信小程序客户端、内容管理后台和一个自建的 Node.js 后端。
-            没有广告，也没有多余的社交功能。
+            小张便签最初只是想把「随手要记的事」「每天要做的事」和「想做的菜」放在一起。
+            它由几个部分组成：微信小程序客户端、内容管理后台、一个自建的 Node.js 后端，
+            以及你现在看到的这个官网。没有广告，也没有多余的社交功能。
           </p>
           <p class="about-text">
-            如果你在使用中遇到问题，或者想提一个建议，欢迎通过小程序内的「联系客服」告诉我。
+            如果你在使用中遇到问题，或者想提一个建议，欢迎通过小程序内的「意见反馈」或「联系客服」告诉我。
           </p>
         </div>
 
         <dl class="about-stats reveal">
           <div>
-            <dt>3</dt>
-            <dd>端形态：小程序 / 后台 / API</dd>
+            <dt>4</dt>
+            <dd>端形态：小程序 / 后台 / API / 官网</dd>
           </div>
           <div>
-            <dt>9</dt>
+            <dt>15</dt>
             <dd>张数据表支撑全部功能</dd>
           </div>
           <div>
@@ -285,7 +309,7 @@
         </svg>
         <div>
           <strong>小张便签</strong>
-          <p>待办清单与菜谱管理</p>
+          <p>便签 · 待办 · 菜谱管理</p>
         </div>
       </div>
 
@@ -298,6 +322,7 @@
 
       <div class="footer-meta">
         <span>© <span data-year>2026</span> 小张便签</span>
+        <span class="footer-version" id="footerVersion" hidden>版本 <span data-version></span></span>
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">ICP 备案号（鄂ICP备2025093865号）</a>
       </div>
     </div>

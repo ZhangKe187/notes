@@ -495,6 +495,40 @@ button {
   text-decoration: line-through;
 }
 
+/* 手机模型里的便签列表 */
+.phone-group {
+  margin: 2px 2px 8px;
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.note-row {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.note-row strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  color: var(--ink-900);
+}
+
+.note-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.note-accent {
+  font-style: normal;
+  font-weight: 700;
+  color: #f56c6c;
+}
+
 .phone-card {
   margin-top: 14px;
   border-radius: 14px;
@@ -820,6 +854,10 @@ button {
 
 .footer-meta a:hover {
   color: var(--brand);
+}
+
+.footer-version {
+  color: #94a3b8;
 }
 
 /* ---------------- 二维码弹层 ---------------- */
