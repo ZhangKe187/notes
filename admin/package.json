@@ -2,6 +2,7 @@
   "name": "xiaozhang-notes-admin",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "小张便签后台管理端",
   "type": "module",
   "scripts": {

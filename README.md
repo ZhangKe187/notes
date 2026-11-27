@@ -287,3 +287,7 @@ node notes/scripts/publish-mp.js
 - 后台 `index.html` 和 Vite 构建均为 UTF-8
 - 小程序源码和构建产物均为 UTF-8
 - Windows 控制台中文日志乱码时，先执行 `chcp 65001`
+
+## 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源，可自由使用、修改和分发。

@@ -2,7 +2,8 @@
   "name": "xiaozhang-notes-server",
   "version": "1.0.0",
   "private": true,
-  "description": "小张便签后端服务：待办清单 + 菜谱 + 用户 + 埋点统计",
+  "license": "MIT",
+  "description": "小张便签后端服务：便签 + 待办清单 + 菜谱 + 用户 + 埋点统计",
   "main": "src/app.js",
   "scripts": {
     "dev": "node --watch src/app.js",
