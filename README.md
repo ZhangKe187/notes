@@ -1,17 +1,19 @@
 # 小张便签
 
-结合待办清单与菜谱管理的小程序项目，包含后端服务、微信小程序客户端和 Web 后台管理端。
+便签、待办清单与菜谱管理的小程序项目，包含后端服务、微信小程序客户端和 Web 后台管理端。
+
+官网：<https://corezhang.com> ｜ 开源仓库：<https://gitee.com/zhang_ke_mayun/notes> ｜ 小程序：微信搜索「小张便签」
 
 主题色：`#FA9C2B`
 
 ## 项目结构
 
 ```text
-D:\project\notes
+notes/   （仓库根目录）
 ├── server/      Node.js + Express + MySQL 后端（端口 3000）
 ├── admin/       Vue3 + Vite + Element Plus + ECharts 后台管理端（端口 5173）
 ├── notes/       uni-app + uView 2.0 微信小程序客户端
-├── site/        项目官网纯静态单页（corezhang.com，无需构建）
+├── site/        项目官网纯静态单页（无需构建）
 └── deploy/      生产部署脚本与 Nginx 配置模板
 ```
 
@@ -22,6 +24,8 @@ D:\project\notes
 - 客户端：uni-app（Vue2）、uView 2.0，可编译到微信小程序 / H5
 
 ## 快速启动
+
+以下命令都在仓库根目录（`notes/`）下执行。
 
 ### 1. 启动 MySQL
 
@@ -40,7 +44,7 @@ database: xiaozhang_notes
 ### 2. 启动后端
 
 ```powershell
-cd D:\project\notes\server
+cd server
 npm install
 npm run dev
 ```
@@ -58,7 +62,7 @@ npm run init-db
 ### 3. 启动后台管理端
 
 ```powershell
-cd D:\project\notes\admin
+cd admin
 npm install
 npm run dev
 ```
@@ -71,10 +75,10 @@ npm run dev
 
 ### 4. 运行小程序客户端
 
-用 HBuilderX 打开：
+用 HBuilderX 打开仓库里的 `notes/` 目录（即小程序客户端目录）：
 
 ```text
-D:\project\notes\notes
+notes/
 ```
 
 然后：
@@ -201,7 +205,7 @@ export const baseURL = 'http://localhost:3000'
 ### 后端冒烟测试
 
 ```powershell
-cd D:\project\notes\server
+cd server
 npm run smoke
 ```
 
@@ -210,7 +214,7 @@ npm run smoke
 ### 后台构建
 
 ```powershell
-cd D:\project\notes\admin
+cd admin
 npm run build
 ```
 

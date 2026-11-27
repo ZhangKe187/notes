@@ -1,5 +1,7 @@
 # 小张便签后端
 
+> 官网：<https://corezhang.com> ｜ 开源仓库：<https://gitee.com/zhang_ke_mayun/notes>
+
 Node.js + Express + MySQL 实现的后端服务，当前完成：
 
 - 数据库自动建库建表、默认管理员、默认分类、示例菜谱（埋点数据不预置）

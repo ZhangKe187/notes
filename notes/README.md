@@ -1,5 +1,7 @@
 # 小张便签小程序客户端
 
+> 官网：<https://corezhang.com> ｜ 开源仓库：<https://gitee.com/zhang_ke_mayun/notes>
+
 uni-app（Vue2）+ uView 2.0 实现，底部四个 Tab：便签、待办、菜谱、我的。主题色：`#FA9C2B`。
 
 ## 已实现功能

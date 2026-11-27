@@ -1,5 +1,7 @@
 # 小张便签后台管理端
 
+> 官网：<https://corezhang.com> ｜ 开源仓库：<https://gitee.com/zhang_ke_mayun/notes>
+
 Vue3 + `<script setup>` + Vite + Element Plus + ECharts。主题色：`#FA9C2B`。
 
 ## 启动步骤
