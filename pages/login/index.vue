@@ -67,10 +67,13 @@
 			return {
 				loading: false,
 				configLoaded: false,
-				demoEnabled: false
+				demoEnabled: false,
+				redirect: ''
 			}
 		},
-		onLoad() {
+		onLoad(options) {
+			this.redirect = options && options.redirect ? decodeURIComponent(options.redirect) : ''
+
 			// 已经登录时不需要再次登录
 			if (isLoggedIn()) {
 				this.goBack()
@@ -169,6 +172,13 @@
 				uni.showToast({ title: '登录成功', icon: 'success' })
 
 				setTimeout(() => {
+					if (this.redirect) {
+						uni.reLaunch({
+							url: this.redirect
+						})
+						return
+					}
+
 					uni.navigateBack({
 						fail: () => {
 							uni.switchTab({

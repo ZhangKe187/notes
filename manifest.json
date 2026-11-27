@@ -2,8 +2,8 @@
     "name" : "小张便签",
     "appid" : "__UNI__BED3F3A",
     "description" : "待办清单与菜谱管理小程序",
-    "versionName" : "1.0.1",
-    "versionCode" : 101,
+    "versionName" : "1.0.3",
+    "versionCode" : 103,
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {

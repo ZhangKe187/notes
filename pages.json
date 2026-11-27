@@ -1,6 +1,20 @@
 {
 	"pages": [ // 页面数组，第一项是启动页
 		{
+			"path": "pages/notes/index",
+			"style": {
+				"navigationBarTitleText": "便签",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+			}
+		},
+		{
+			"path": "pages/notes/edit",
+			"style": {
+				"navigationBarTitleText": "便签"
+			}
+		},
+		{
 			"path": "pages/index/index",
 			"style": {
 				"navigationBarTitleText": "待办",
@@ -20,6 +34,44 @@
 			"path": "pages/book/detail",
 			"style": {
 				"navigationBarTitleText": "菜谱详情"
+			}
+		},
+		{
+			"path": "pages/book/search",
+			"style": {
+				"navigationBarTitleText": "搜索菜谱"
+			}
+		},
+		{
+			"path": "pages/menus/index",
+			"style": {
+				"navigationBarTitleText": "我的菜单",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+			}
+		},
+		{
+			"path": "pages/menus/create",
+			"style": {
+				"navigationBarTitleText": "我要点菜"
+			}
+		},
+		{
+			"path": "pages/menus/detail",
+			"style": {
+				"navigationBarTitleText": "菜单详情"
+			}
+		},
+		{
+			"path": "pages/menus/share",
+			"style": {
+				"navigationBarTitleText": "好友的菜单"
+			}
+		},
+		{
+			"path": "pages/feedback/index",
+			"style": {
+				"navigationBarTitleText": "意见反馈"
 			}
 		},
 		{
@@ -47,6 +99,12 @@
 			"style": {
 				"navigationBarTitleText": "编辑资料"
 			}
+		},
+		{
+			"path": "pages/mine/versions",
+			"style": {
+				"navigationBarTitleText": "版本更新"
+			}
 		}
 	],
 	"globalStyle": {
@@ -62,6 +120,12 @@
 		"backgroundColor": "#ffffff",
 		"borderStyle": "white",
 		"list": [
+			{
+				"pagePath": "pages/notes/index",
+				"text": "便签",
+				"iconPath": "static/tabbar/note_off.png",
+				"selectedIconPath": "static/tabbar/note_on.png"
+			},
 			{
 				"pagePath": "pages/index/index",
 				"text": "待办",

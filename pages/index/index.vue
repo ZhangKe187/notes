@@ -27,7 +27,11 @@
 				</view>
 			</view>
 
-			<view v-if="loading" class="loading">加载中...</view>
+			<view v-if="loading" class="skeleton-list">
+				<view v-for="item in 3" :key="item" class="skeleton-card">
+					<u-skeleton :loading="true" :rows="1" title></u-skeleton>
+				</view>
+			</view>
 
 			<view v-if="!loading && todos.length === 0" class="empty-wrap">
 				<u-empty text="还没有待办" mode="list" marginTop="60"></u-empty>
@@ -35,54 +39,58 @@
 			</view>
 
 			<!-- 进行中 -->
-			<view v-if="activeTodos.length > 0" class="section">
+			<view v-if="!loading && activeTodos.length > 0" class="section">
 				<view class="section-head">
 					<view class="section-title">进行中</view>
 					<view class="section-count">{{ activeTodos.length }}</view>
 				</view>
 
 				<view class="todo-card">
-					<view v-for="item in activeTodos" :key="item.id" class="todo-item">
-						<view class="check-box" @click="toggleStatus(item)"></view>
-						<view class="todo-main" @click="openEdit(item)">
-							<view class="todo-content">{{ item.content }}</view>
-						</view>
-						<view class="todo-actions">
-							<view class="action-btn" @click.stop="openEdit(item)">
-								<u-icon name="edit-pen" size="18" color="#8a8f99"></u-icon>
+					<u-swipe-action>
+						<u-swipe-action-item
+							v-for="(item, index) in activeTodos"
+							:key="item.id"
+							:name="item.id"
+							:options="swipeOptions"
+							@click="onSwipeClick"
+						>
+							<view class="todo-item" :class="{ 'is-last': index === activeTodos.length - 1 }">
+								<view class="check-box" @click="toggleStatus(item)"></view>
+								<view class="todo-main" @click="openEdit(item)">
+									<view class="todo-content">{{ item.content }}</view>
+								</view>
 							</view>
-							<view class="action-btn" @click.stop="confirmDelete(item)">
-								<u-icon name="trash" size="18" color="#f56c6c"></u-icon>
-							</view>
-						</view>
-					</view>
+						</u-swipe-action-item>
+					</u-swipe-action>
 				</view>
 			</view>
 
 			<!-- 已完成 -->
-			<view v-if="doneTodos.length > 0" class="section">
+			<view v-if="!loading && doneTodos.length > 0" class="section">
 				<view class="section-head">
 					<view class="section-title">已完成</view>
 					<view class="section-count done-count">{{ doneTodos.length }}</view>
 				</view>
 
 				<view class="todo-card">
-					<view v-for="item in doneTodos" :key="item.id" class="todo-item">
-						<view class="check-box checked" @click="toggleStatus(item)">
-							<u-icon name="checkmark" size="13" color="#ffffff"></u-icon>
-						</view>
-						<view class="todo-main" @click="openEdit(item)">
-							<view class="todo-content done-content">{{ item.content }}</view>
-						</view>
-						<view class="todo-actions">
-							<view class="action-btn" @click.stop="openEdit(item)">
-								<u-icon name="edit-pen" size="18" color="#8a8f99"></u-icon>
+					<u-swipe-action>
+						<u-swipe-action-item
+							v-for="(item, index) in doneTodos"
+							:key="item.id"
+							:name="item.id"
+							:options="swipeOptions"
+							@click="onSwipeClick"
+						>
+							<view class="todo-item" :class="{ 'is-last': index === doneTodos.length - 1 }">
+								<view class="check-box checked" @click="toggleStatus(item)">
+									<u-icon name="checkmark" size="13" color="#ffffff"></u-icon>
+								</view>
+								<view class="todo-main" @click="openEdit(item)">
+									<view class="todo-content done-content">{{ item.content }}</view>
+								</view>
 							</view>
-							<view class="action-btn" @click.stop="confirmDelete(item)">
-								<u-icon name="trash" size="18" color="#f56c6c"></u-icon>
-							</view>
-						</view>
-					</view>
+						</u-swipe-action-item>
+					</u-swipe-action>
 				</view>
 			</view>
 		</block>
@@ -122,7 +130,19 @@
 				newContent: '',
 				editVisible: false,
 				editingId: null,
-				editContent: ''
+				editContent: '',
+				swipeOptions: [
+					{
+						text: '删除',
+						icon: 'trash',
+						iconSize: 17,
+						style: {
+							backgroundColor: '#f56c6c',
+							color: '#ffffff',
+							fontSize: '15px'
+						}
+					}
+				]
 			}
 		},
 		computed: {
@@ -141,8 +161,6 @@
 
 			if (this.loggedIn) {
 				this.loadTodos()
-				// 进入待办页也记录一次使用埋点（后端增删改接口本身也会记录）
-				this.$api.track('todo_use').catch(() => {})
 			} else {
 				this.todos = []
 			}
@@ -247,6 +265,13 @@
 					// 错误提示已在请求封装里统一处理
 				}
 			},
+			onSwipeClick({ index, name }) {
+				// 目前右侧只有一个“删除”按钮
+				if (index !== 0) return
+
+				const item = this.todos.find((todo) => todo.id === Number(name))
+				if (item) this.confirmDelete(item)
+			},
 			confirmDelete(item) {
 				uni.showModal({
 					title: '删除待办',
@@ -275,6 +300,13 @@
 		padding: 24rpx;
 		box-sizing: border-box;
 		background-color: #f5f7fa;
+	}
+
+	.skeleton-card {
+		padding: 26rpx 24rpx;
+		margin-bottom: 16rpx;
+		background-color: #ffffff;
+		border-radius: 24rpx;
 	}
 
 	/* 游客引导 */
@@ -412,7 +444,7 @@
 		border-bottom: 1rpx solid #f2f4f7;
 	}
 
-	.todo-item:last-child {
+	.todo-item.is-last {
 		border-bottom: none;
 	}
 
@@ -448,16 +480,6 @@
 	.done-content {
 		color: #9aa0a8;
 		text-decoration: line-through;
-	}
-
-	.todo-actions {
-		display: flex;
-		flex-shrink: 0;
-		align-items: center;
-	}
-
-	.action-btn {
-		padding: 10rpx 12rpx;
 	}
 
 	.loading {

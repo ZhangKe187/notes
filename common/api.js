@@ -46,6 +46,25 @@ export function deleteTodo(id) {
   return request(`/api/client/todos/${id}`, 'DELETE')
 }
 
+// ---------- 便签 ----------
+export function getNotes() {
+  return request('/api/client/notes', 'GET')
+}
+
+// data: { title, content }
+export function addNote(data) {
+  return request('/api/client/notes', 'POST', data)
+}
+
+// data: { title?, content? }
+export function updateNote(id, data) {
+  return request(`/api/client/notes/${id}`, 'PUT', data)
+}
+
+export function deleteNote(id) {
+  return request(`/api/client/notes/${id}`, 'DELETE')
+}
+
 // ---------- 菜谱 ----------
 export function getCategories() {
   return request('/api/client/categories', 'GET')
@@ -57,6 +76,57 @@ export function getRecipes(params = {}) {
 
 export function getRecipe(id) {
   return request(`/api/client/recipes/${id}`, 'GET')
+}
+
+export function generateShoppingTodos(recipeId) {
+  return request(`/api/client/recipes/${recipeId}/shopping-todos`, 'POST')
+}
+
+// ---------- 菜单 ----------
+export function getMenus() {
+  return request('/api/client/menus', 'GET')
+}
+
+export function createMenu(data) {
+  return request('/api/client/menus', 'POST', data)
+}
+
+export function getMenu(id) {
+  return request(`/api/client/menus/${id}`, 'GET')
+}
+
+export function deleteMenu(id) {
+  return request(`/api/client/menus/${id}`, 'DELETE')
+}
+
+export function getSharedMenu(token) {
+  return request(`/api/client/menus/shared/${token}`, 'GET')
+}
+
+export function getMenuShareStatus(id) {
+  return request(`/api/client/menus/${id}/share-status`, 'GET')
+}
+
+export function recordMenuShare(id, type) {
+  return request(`/api/client/menus/${id}/share/record`, 'POST', { type }, { silent: true })
+}
+
+// ---------- 版本更新 ----------
+export function getVersions() {
+  return request('/api/client/versions', 'GET')
+}
+
+export function getLatestVersion() {
+  return request('/api/client/versions/latest', 'GET', {}, { silent: true })
+}
+
+// ---------- 意见反馈 ----------
+export function submitFeedback(data) {
+  return request('/api/client/feedback', 'POST', data)
+}
+
+export function uploadFeedbackFile(filePath) {
+  return uploadFile('/api/client/feedback/upload', filePath)
 }
 
 // ---------- 收藏 ----------

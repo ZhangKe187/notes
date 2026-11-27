@@ -3,18 +3,19 @@
 		<!-- 顶部个人信息卡片 -->
 		<view class="profile-card">
 			<view class="avatar-wrap" @click="handleAvatarClick">
-				<image
-					v-if="user && user.avatar"
-					class="avatar"
-					:src="resolveImageUrl(user.avatar)"
-					mode="aspectFill"
-				/>
-				<image
-					v-else
-					class="avatar"
-					src="/static/default-avatar.png"
-					mode="aspectFill"
-				/>
+				<view class="avatar">
+					<u--image
+						:src="
+							(user && user.avatar ? resolveImageUrl(user.avatar) : '') ||
+							'/static/default-avatar.png'
+						"
+						width="120rpx"
+						height="120rpx"
+						shape="circle"
+						:show-loading="false"
+						error-icon="/static/default-avatar.png"
+					/>
+				</view>
 			</view>
 
 			<view class="profile-info" @click="handleProfileClick">
@@ -42,7 +43,17 @@
 				<u-icon name="arrow-right" size="14" color="#c4cad3"></u-icon>
 			</view>
 
-			<view v-if="loggedIn" class="menu-item" @click="goProfile">
+			<view v-if="loggedIn" class="menu-item" @click="goMenus">
+				<view class="menu-left">
+					<view class="menu-icon star-icon">
+						<u-icon name="list" size="20" color="#FA9C2B"></u-icon>
+					</view>
+					<text class="menu-text">我的菜单</text>
+				</view>
+				<u-icon name="arrow-right" size="14" color="#c4cad3"></u-icon>
+			</view>
+
+			<!--<view v-if="loggedIn" class="menu-item" @click="goProfile">
 				<view class="menu-left">
 					<view class="menu-icon edit-icon">
 						<u-icon name="edit-pen" size="20" color="#FA9C2B"></u-icon>
@@ -50,7 +61,7 @@
 					<text class="menu-text">编辑资料</text>
 				</view>
 				<u-icon name="arrow-right" size="14" color="#c4cad3"></u-icon>
-			</view>
+			</view>-->
 
 			<!-- 微信小程序：使用原生客服按钮 -->
 			<!-- #ifdef MP-WEIXIN -->
@@ -78,6 +89,26 @@
 			</view>
 			<!-- #endif -->
 
+			<view v-if="loggedIn" class="menu-item" @click="goFeedback">
+				<view class="menu-left">
+					<view class="menu-icon star-icon">
+						<u-icon name="edit-pen" size="20" color="#FA9C2B"></u-icon>
+					</view>
+					<text class="menu-text">意见反馈</text>
+				</view>
+				<u-icon name="arrow-right" size="14" color="#c4cad3"></u-icon>
+			</view>
+
+			<view class="menu-item" @click="goVersions">
+				<view class="menu-left">
+					<view class="menu-icon star-icon">
+						<u-icon name="info-circle" size="20" color="#FA9C2B"></u-icon>
+					</view>
+					<text class="menu-text">版本更新</text>
+				</view>
+				<u-icon name="arrow-right" size="14" color="#c4cad3"></u-icon>
+			</view>
+
 			<view v-if="loggedIn" class="menu-item logout-item" @click="confirmLogout">
 				<view class="menu-left">
 					<view class="menu-icon logout-icon">
@@ -92,10 +123,11 @@
 			<view class="login-tip-title">登录后可以做什么？</view>
 			<view class="login-tip-item">· 记录和同步你的待办事项</view>
 			<view class="login-tip-item">· 收藏喜欢的菜谱，随时查看</view>
+			<view class="login-tip-item">· 生成点菜菜单并分享给好友</view>
 			<view class="login-tip-item">· 修改专属头像和昵称</view>
 		</view>
 
-		<view class="version">小张便签 v1.0.0</view>
+		<view class="version">{{ appVersion ? `小张便签 v${appVersion}` : '小张便签' }}</view>
 	</view>
 </template>
 
@@ -107,11 +139,14 @@
 		data() {
 			return {
 				loggedIn: false,
-				user: null
+				user: null,
+				// 版本号来自接口 /api/client/versions/latest
+				appVersion: ''
 			}
 		},
 		onShow() {
 			this.refreshLocalUser()
+			this.loadVersion()
 
 			if (this.loggedIn) {
 				this.refreshRemoteUser()
@@ -119,6 +154,15 @@
 		},
 		methods: {
 			resolveImageUrl,
+
+			async loadVersion() {
+				try {
+					const latest = await this.$api.getLatestVersion()
+					this.appVersion = latest ? String(latest.version || '') : ''
+				} catch (error) {
+					this.appVersion = ''
+				}
+			},
 
 			refreshLocalUser() {
 				this.loggedIn = isLoggedIn()
@@ -166,6 +210,24 @@
 			goFavorites() {
 				uni.navigateTo({
 					url: '/pages/mine/favorites'
+				})
+			},
+
+			goMenus() {
+				uni.navigateTo({
+					url: '/pages/menus/index'
+				})
+			},
+
+			goFeedback() {
+				uni.navigateTo({
+					url: '/pages/feedback/index'
+				})
+			},
+
+			goVersions() {
+				uni.navigateTo({
+					url: '/pages/mine/versions'
 				})
 			},
 

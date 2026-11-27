@@ -1,6 +1,11 @@
 <template>
 	<view class="page">
-		<view v-if="loading" class="loading">加载中...</view>
+		<view v-if="loading" class="skeleton-wrap">
+			<view class="skeleton-hero"></view>
+			<view class="skeleton-card">
+				<u-skeleton :loading="true" :rows="4" title></u-skeleton>
+			</view>
+		</view>
 
 		<view v-else-if="!detail" class="empty-wrap">
 			<u-empty text="菜谱不存在或已被删除" mode="list" marginTop="80"></u-empty>
@@ -8,18 +13,46 @@
 		</view>
 
 		<block v-else>
-			<image
-				v-if="detail.image"
-				class="hero-image"
-				:src="resolveImageUrl(detail.image)"
-				mode="aspectFill"
-			/>
-			<view v-else class="hero-image hero-image-empty">
-				<u-icon name="photo" size="58" color="#c4cad3"></u-icon>
+			<view class="hero-image">
+				<u--image
+					:src="resolveImageUrl(detail.image) || '/static/placeholder-image.png'"
+					width="100%"
+					height="500rpx"
+					:show-loading="false"
+					error-icon="/static/placeholder-image.png"
+				/>
 			</view>
 
 			<view class="detail-card">
-				<view class="title">{{ detail.name }}</view>
+				<view class="card-head">
+					<view class="title">{{ detail.name }}</view>
+
+					<view class="head-actions">
+						<view
+							class="icon-btn"
+							:class="{ collected: detail.isFavorite }"
+							@click="toggleFavorite"
+						>
+							<u-icon
+								:name="detail.isFavorite ? 'star-fill' : 'star'"
+								size="20"
+								:color="detail.isFavorite ? '#ffffff' : '#E8820C'"
+							></u-icon>
+						</view>
+
+						<!-- #ifdef MP-WEIXIN -->
+						<button class="icon-btn share-icon" open-type="share">
+							<u-icon name="weixin-fill" size="19" color="#E8820C"></u-icon>
+						</button>
+						<!-- #endif -->
+
+						<!-- #ifndef MP-WEIXIN -->
+						<view class="icon-btn share-icon" @click="showShareHint">
+							<u-icon name="weixin-fill" size="19" color="#E8820C"></u-icon>
+						</view>
+						<!-- #endif -->
+					</view>
+				</view>
 
 				<view class="tags">
 					<text
@@ -39,14 +72,24 @@
 					<view class="stat-line"></view>
 					<view class="stat">
 						<view class="stat-value">{{ detail.calories }}</view>
-						<view class="stat-label">千卡</view>
+						<view class="stat-label">kcal</view>
 					</view>
 				</view>
 
 				<view class="section">
-					<view class="section-title">
-						<view class="section-bar"></view>
-						<text>食材清单</text>
+					<view class="section-head">
+						<view class="section-title">
+							<view class="section-bar"></view>
+							<text>食材清单</text>
+						</view>
+						<view
+							v-if="detail.ingredients.length"
+							class="shopping-btn"
+							@click="generateShoppingList"
+						>
+							<u-icon name="shopping-cart" size="14" color="#E8820C"></u-icon>
+							<text class="shopping-text">一键生成今日买菜清单</text>
+						</view>
 					</view>
 
 					<view v-if="detail.ingredients.length" class="ingredients">
@@ -76,23 +119,6 @@
 					<view v-else class="section-empty">暂无详细图文</view>
 				</view>
 			</view>
-
-			<view class="bottom-bar">
-				<view
-					class="favorite-btn"
-					:class="{ collected: detail.isFavorite }"
-					@click="toggleFavorite"
-				>
-					<u-icon
-						:name="detail.isFavorite ? 'star-fill' : 'star'"
-						size="20"
-						:color="detail.isFavorite ? '#ffffff' : '#E8820C'"
-					></u-icon>
-					<text class="favorite-text">
-						{{ detail.isFavorite ? '已收藏' : '收藏菜谱' }}
-					</text>
-				</view>
-			</view>
 		</block>
 	</view>
 </template>
@@ -109,7 +135,10 @@
 				detail: null,
 				loading: true,
 				favoriting: false,
-				shouldFavoriteAfterLogin: false
+				generating: false,
+				fromShare: false,
+				shouldFavoriteAfterLogin: false,
+				shouldShoppingAfterLogin: false
 			}
 		},
 		computed: {
@@ -119,15 +148,41 @@
 		},
 		onLoad(options) {
 			this.recipeId = options && options.id ? Number(options.id) : null
+			this.fromShare = Boolean(options && String(options.fromShare) === '1')
 
 			if (!this.recipeId) {
 				this.loading = false
 				return
 			}
 
+			if (this.fromShare && !isLoggedIn()) {
+				this.loading = false
+				uni.showModal({
+					title: '提示',
+					content: '登录后才能查看好友分享的菜谱',
+					confirmText: '去登录',
+					cancelText: '返回',
+					success: (res) => {
+						if (res.confirm) {
+							const redirect = `/pages/book/detail?id=${this.recipeId}&fromShare=1`
+							uni.navigateTo({
+								url: `/pages/login/index?redirect=${encodeURIComponent(redirect)}`
+							})
+						} else {
+							this.goBack()
+						}
+					}
+				})
+				return
+			}
+
 			this.loadDetail()
 		},
 		onShow() {
+			if (this.fromShare && !this.detail && !this.loading && isLoggedIn()) {
+				this.loadDetail()
+			}
+
 			// 从登录页返回后，如果之前是想收藏，自动帮用户完成收藏
 			if (this.shouldFavoriteAfterLogin) {
 				if (isLoggedIn()) {
@@ -136,6 +191,30 @@
 				} else {
 					this.shouldFavoriteAfterLogin = false
 				}
+			}
+
+			if (this.shouldShoppingAfterLogin) {
+				if (isLoggedIn()) {
+					this.shouldShoppingAfterLogin = false
+					this.doGenerateShoppingList()
+				} else {
+					this.shouldShoppingAfterLogin = false
+				}
+			}
+		},
+		onShareAppMessage() {
+			const image = this.detail && this.detail.image
+
+			return {
+				title: this.detail ? this.detail.name : '小张便签菜谱',
+				path: `/pages/book/detail?id=${this.recipeId}`,
+				imageUrl: image ? resolveImageUrl(image) : undefined
+			}
+		},
+		onShareTimeline() {
+			return {
+				title: this.detail ? this.detail.name : '小张便签菜谱',
+				query: `id=${this.recipeId}`
 			}
 		},
 		methods: {
@@ -209,6 +288,57 @@
 				}
 			},
 
+			generateShoppingList() {
+				if (this.generating || !this.detail) return
+
+				if (!isLoggedIn()) {
+					uni.showModal({
+						title: '提示',
+						content: '登录后才能把买菜清单加入待办',
+						confirmText: '去登录',
+						cancelText: '再看看',
+						success: (res) => {
+							if (res.confirm) {
+								this.shouldShoppingAfterLogin = true
+								uni.navigateTo({ url: '/pages/login/index' })
+							}
+						}
+					})
+					return
+				}
+
+				this.doGenerateShoppingList()
+			},
+
+			async doGenerateShoppingList() {
+				if (this.generating || !this.detail) return
+
+				this.generating = true
+
+				try {
+					const data = await this.$api.generateShoppingTodos(this.detail.id)
+					uni.showModal({
+						title: '已加入待办',
+						content: `已生成 ${data.createdCount} 条买菜待办，是否去查看？`,
+						confirmText: '去查看',
+						cancelText: '继续逛',
+						success: (res) => {
+							if (res.confirm) {
+								uni.switchTab({ url: '/pages/index/index' })
+							}
+						}
+					})
+				} catch (error) {
+					// 错误提示已在请求封装里统一处理
+				} finally {
+					this.generating = false
+				}
+			},
+
+			showShareHint() {
+				uni.showToast({ title: '请在微信小程序内分享菜谱', icon: 'none' })
+			},
+
 			goBack() {
 				uni.navigateBack({
 					fail: () => {
@@ -225,7 +355,7 @@
 <style scoped lang="scss">
 	.page {
 		min-height: 100vh;
-		padding-bottom: calc(150rpx + env(safe-area-inset-bottom));
+		padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
 		background-color: #f5f7fa;
 	}
 
@@ -236,10 +366,23 @@
 		text-align: center;
 	}
 
+	.skeleton-hero {
+		width: 100%;
+		height: 500rpx;
+		background-color: #e9edf2;
+	}
+
+	.skeleton-card {
+		padding: 34rpx 30rpx;
+		margin-top: -36rpx;
+		background-color: #ffffff;
+		border-radius: 36rpx 36rpx 0 0;
+	}
+
 	.hero-image {
 		display: block;
 		width: 100%;
-		height: 460rpx;
+		height: 500rpx;
 		background-color: #e9edf2;
 	}
 
@@ -257,11 +400,50 @@
 		border-radius: 36rpx 36rpx 0 0;
 	}
 
+	.card-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+	}
+
 	.title {
+		flex: 1;
+		min-width: 0;
 		font-size: 42rpx;
 		font-weight: 700;
 		line-height: 1.35;
 		color: #1f2d3d;
+	}
+
+	/* 收藏、分享按钮：标题右侧的圆形图标按钮 */
+	.head-actions {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		padding-top: 4rpx;
+	}
+
+	.icon-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 72rpx;
+		height: 72rpx;
+		padding: 0;
+		margin: 0 0 0 16rpx;
+		line-height: 1;
+		background-color: #FFF4E5;
+		border: none;
+		border-radius: 50%;
+		box-sizing: border-box;
+	}
+
+	.icon-btn.collected {
+		background: linear-gradient(135deg, #FA9C2B, #E8820C);
+	}
+
+	.icon-btn::after {
+		border: none;
 	}
 
 	.tags {
@@ -313,6 +495,33 @@
 
 	.section {
 		margin-top: 36rpx;
+	}
+
+	.section-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 22rpx;
+	}
+
+	.section-head .section-title {
+		margin-bottom: 0;
+	}
+
+	.shopping-btn {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		padding: 10rpx 18rpx;
+		margin-left: 14rpx;
+		background-color: #FFF4E5;
+		border-radius: 26rpx;
+	}
+
+	.shopping-text {
+		margin-left: 6rpx;
+		font-size: 21rpx;
+		color: #E8820C;
 	}
 
 	.section-title {
@@ -372,44 +581,6 @@
 		font-size: 26rpx;
 		color: #b6bcc6;
 		text-align: center;
-	}
-
-	.bottom-bar {
-		position: fixed;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		display: flex;
-		align-items: center;
-		padding: 20rpx 30rpx;
-		padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-		background-color: #ffffff;
-		box-shadow: 0 -8rpx 24rpx rgba(31, 45, 61, 0.06);
-	}
-
-	.favorite-btn {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		justify-content: center;
-		height: 88rpx;
-		color: #E8820C;
-		background-color: #ffffff;
-		border: 2rpx solid #E8820C;
-		border-radius: 44rpx;
-		box-sizing: border-box;
-	}
-
-	.favorite-btn.collected {
-		color: #ffffff;
-		background: linear-gradient(135deg, #FA9C2B, #E8820C);
-		border-color: #E8820C;
-	}
-
-	.favorite-text {
-		margin-left: 10rpx;
-		font-size: 30rpx;
-		font-weight: 500;
 	}
 
 	.empty-wrap {

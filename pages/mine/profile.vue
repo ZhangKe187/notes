@@ -8,7 +8,16 @@
 				open-type="chooseAvatar"
 				@chooseavatar="handleChooseAvatar"
 			>
-				<image class="avatar" :src="avatarSrc" mode="aspectFill" />
+				<view class="avatar">
+					<u--image
+						:src="avatarSrc || '/static/default-avatar.png'"
+						width="170rpx"
+						height="170rpx"
+						shape="circle"
+						:show-loading="false"
+						error-icon="/static/default-avatar.png"
+					/>
+				</view>
 				<view class="avatar-tip">点击更换头像</view>
 			</button>
 			<!-- #endif -->
@@ -16,7 +25,16 @@
 			<!-- H5 / App：使用相册或相机选择图片 -->
 			<!-- #ifndef MP-WEIXIN -->
 			<view class="avatar-button" @click="chooseImage">
-				<image class="avatar" :src="avatarSrc" mode="aspectFill" />
+				<view class="avatar">
+					<u--image
+						:src="avatarSrc || '/static/default-avatar.png'"
+						width="170rpx"
+						height="170rpx"
+						shape="circle"
+						:show-loading="false"
+						error-icon="/static/default-avatar.png"
+					/>
+				</view>
 				<view class="avatar-tip">点击更换头像</view>
 			</view>
 			<!-- #endif -->

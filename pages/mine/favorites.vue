@@ -10,46 +10,47 @@
 		<block v-else>
 			<view class="summary">已收藏 {{ list.length }} 道菜谱</view>
 
-			<view
-				v-for="item in list"
-				:key="item.id"
-				class="recipe-card"
-				@click="goDetail(item)"
-			>
-				<image
-					v-if="item.image"
-					class="recipe-image"
-					:src="resolveImageUrl(item.image)"
-					mode="aspectFill"
-					lazy-load
-				/>
-				<view v-else class="recipe-image recipe-image-empty">
-					<u-icon name="photo" size="28" color="#c4cad3"></u-icon>
+			<u-swipe-action>
+				<view v-for="item in list" :key="item.id" class="card-shell">
+					<u-swipe-action-item
+						:name="item.id"
+						:options="swipeOptions"
+						@click="onSwipeClick"
+					>
+						<view class="recipe-card" @click="goDetail(item)">
+							<view class="recipe-image">
+								<u--image
+									:src="resolveImageUrl(item.image) || '/static/placeholder-image.png'"
+									width="176rpx"
+									height="176rpx"
+									radius="18rpx"
+									:show-loading="false"
+									error-icon="/static/placeholder-image.png"
+								/>
+							</view>
+
+							<view class="recipe-info">
+								<view class="recipe-name">{{ item.name }}</view>
+
+								<view class="recipe-tags">
+									<text
+										v-for="category in item.categories"
+										:key="category.id"
+										class="recipe-tag"
+									>
+										{{ category.name }}
+									</text>
+								</view>
+
+								<view class="recipe-meta">
+									<text>{{ item.cookTime }} 分钟</text>
+									<text>{{ item.calories }} kcal</text>
+								</view>
+							</view>
+						</view>
+					</u-swipe-action-item>
 				</view>
-
-				<view class="recipe-info">
-					<view class="recipe-name">{{ item.name }}</view>
-
-					<view class="recipe-tags">
-						<text
-							v-for="category in item.categories"
-							:key="category.id"
-							class="recipe-tag"
-						>
-							{{ category.name }}
-						</text>
-					</view>
-
-					<view class="recipe-meta">
-						<text>{{ item.cookTime }} 分钟</text>
-						<text>{{ item.calories }} 千卡</text>
-					</view>
-				</view>
-
-				<view class="remove-btn" @click.stop="confirmRemove(item)">
-					<u-icon name="trash" size="19" color="#f56c6c"></u-icon>
-				</view>
-			</view>
+			</u-swipe-action>
 		</block>
 	</view>
 </template>
@@ -62,7 +63,19 @@
 		data() {
 			return {
 				list: [],
-				loading: false
+				loading: false,
+				swipeOptions: [
+					{
+						text: '取消收藏',
+						icon: 'trash',
+						iconSize: 17,
+						style: {
+							backgroundColor: '#f56c6c',
+							color: '#ffffff',
+							fontSize: '15px'
+						}
+					}
+				]
 			}
 		},
 		onShow() {
@@ -122,6 +135,14 @@
 				})
 			},
 
+			onSwipeClick({ index, name }) {
+				// 目前右侧只有一个“取消收藏”按钮
+				if (index !== 0) return
+
+				const item = this.list.find((recipe) => recipe.id === Number(name))
+				if (item) this.confirmRemove(item)
+			},
+
 			confirmRemove(item) {
 				uni.showModal({
 					title: '取消收藏',
@@ -158,14 +179,20 @@
 		color: #9aa0a8;
 	}
 
-	.recipe-card {
-		display: flex;
-		align-items: center;
-		padding: 20rpx;
+	/* 外层白色卡片负责圆角和阴影，滑动单元格的背景色就不会露出方角 */
+	.card-shell {
+		overflow: hidden;
 		margin-bottom: 20rpx;
 		background-color: #ffffff;
 		border-radius: 24rpx;
 		box-shadow: 0 8rpx 24rpx rgba(31, 45, 61, 0.05);
+	}
+
+	.recipe-card {
+		display: flex;
+		align-items: center;
+		padding: 20rpx;
+		background-color: #ffffff;
 	}
 
 	.recipe-image {
@@ -221,11 +248,6 @@
 
 	.recipe-meta text {
 		margin-right: 20rpx;
-	}
-
-	.remove-btn {
-		flex-shrink: 0;
-		padding: 16rpx;
 	}
 
 	.loading {

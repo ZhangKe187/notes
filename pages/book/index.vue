@@ -2,8 +2,15 @@
 	<view class="page">
 		<!-- 顶部介绍 -->
 		<view class="hero">
-			<view class="hero-title">今天吃什么</view>
-			<view class="hero-sub">家常菜、减脂餐、早餐，都有好选择</view>
+			<view class="hero-head">
+				<view class="hero-title">今天吃什么</view>
+
+				<view class="search-entry" @click="goSearch">
+					<u-icon name="search" size="17" color="#E8820C"></u-icon>
+					<text class="search-entry-text">搜索菜谱</text>
+				</view>
+			</view>
+			<view class="hero-sub">一日三餐，都有好选择</view>
 		</view>
 
 		<!-- 左侧分类 + 右侧菜谱列表 -->
@@ -24,7 +31,11 @@
 			</scroll-view>
 
 			<scroll-view scroll-y class="content">
-				<view v-if="loading" class="loading">加载中...</view>
+				<view v-if="loading" class="skeleton-list">
+					<view v-for="item in 3" :key="item" class="skeleton-card">
+						<u-skeleton :loading="true" :rows="2" title avatar :avatar-size="72"></u-skeleton>
+					</view>
+				</view>
 
 				<block v-else>
 					<view v-if="currentCategory" class="content-head">
@@ -38,15 +49,15 @@
 						class="recipe-card"
 						@click="goDetail(recipe)"
 					>
-						<image
-							v-if="recipe.image"
-							class="recipe-image"
-							:src="resolveImageUrl(recipe.image)"
-							mode="aspectFill"
-							lazy-load
-						/>
-						<view v-else class="recipe-image recipe-image-empty">
-							<u-icon name="photo" size="30" color="#c4cad3"></u-icon>
+						<view class="recipe-image">
+							<u--image
+								:src="resolveImageUrl(recipe.image) || '/static/placeholder-image.png'"
+								width="176rpx"
+								height="176rpx"
+								radius="18rpx"
+								:show-loading="false"
+								error-icon="/static/placeholder-image.png"
+							/>
 						</view>
 
 						<view class="recipe-info">
@@ -64,7 +75,9 @@
 
 							<view class="recipe-meta">
 								<text>{{ recipe.cookTime }} 分钟</text>
-								<text>{{ recipe.calories }} 千卡</text>
+							</view>
+							<view class="recipe-meta">
+								<text>{{ recipe.calories }} kcal</text>
 							</view>
 						</view>
 
@@ -79,11 +92,18 @@
 				</block>
 			</scroll-view>
 		</view>
+
+		<!-- 悬浮的点菜入口 -->
+		<view class="fab-order" @click="goCreateMenu">
+			<u-icon name="plus-circle" size="18" color="#ffffff"></u-icon>
+			<text class="fab-order-text">我要点菜</text>
+		</view>
 	</view>
 </template>
 
 <script>
 	import { resolveImageUrl } from '@/common/image.js'
+	import { isLoggedIn } from '@/common/auth.js'
 
 	export default {
 		data() {
@@ -171,6 +191,35 @@
 				uni.navigateTo({
 					url: `/pages/book/detail?id=${recipe.id}`
 				})
+			},
+
+			goSearch() {
+				uni.navigateTo({
+					url: '/pages/book/search'
+				})
+			},
+
+			goCreateMenu() {
+				if (!isLoggedIn()) {
+					uni.showModal({
+						title: '提示',
+						content: '登录后才能点菜和分享菜单',
+						confirmText: '去登录',
+						cancelText: '再看看',
+						success: (res) => {
+							if (res.confirm) {
+								uni.navigateTo({
+									url: '/pages/login/index'
+								})
+							}
+						}
+					})
+					return
+				}
+
+				uni.navigateTo({
+					url: '/pages/menus/create'
+				})
 			}
 		}
 	}
@@ -192,7 +241,14 @@
 		border-radius: 0 0 36rpx 36rpx;
 	}
 
+	.hero-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+	}
+
 	.hero-title {
+		flex-shrink: 0;
 		font-size: 42rpx;
 		font-weight: 700;
 		color: #ffffff;
@@ -203,6 +259,46 @@
 		margin-top: 12rpx;
 		font-size: 24rpx;
 		color: rgba(255, 255, 255, 0.82);
+	}
+
+	.search-entry {
+		display: flex;
+		width:300rpx;
+		align-items: center;
+		height: 68rpx;
+		min-width: 0;
+		padding: 0 24rpx;
+		margin-left: 24rpx;
+		background-color: rgba(255, 255, 255, 0.94);
+		border-radius: 34rpx;
+	}
+
+	.search-entry-text {
+		margin-left: 10rpx;
+		font-size: 25rpx;
+		color: #9aa0a8;
+	}
+
+	/* 右下角悬浮的「我要点菜」 */
+	.fab-order {
+		position: fixed;
+		right: 32rpx;
+		bottom: calc(140rpx + env(safe-area-inset-bottom));
+		z-index: 20;
+		display: flex;
+		align-items: center;
+		height: 88rpx;
+		padding: 0 32rpx;
+		background: linear-gradient(135deg, #FA9C2B, #E8820C);
+		border-radius: 44rpx;
+		box-shadow: 0 12rpx 28rpx rgba(232, 130, 12, 0.35);
+	}
+
+	.fab-order-text {
+		margin-left: 8rpx;
+		font-size: 27rpx;
+		font-weight: 500;
+		color: #ffffff;
 	}
 
 	.catalog {
@@ -273,7 +369,7 @@
 	.content {
 		flex: 1;
 		height: 100%;
-		padding: 24rpx;
+		padding: 24rpx 24rpx 160rpx;
 		box-sizing: border-box;
 	}
 
@@ -293,6 +389,13 @@
 		margin-left: 12rpx;
 		font-size: 24rpx;
 		color: #9aa0a8;
+	}
+
+	.skeleton-card {
+		padding: 22rpx;
+		margin-bottom: 20rpx;
+		background-color: #ffffff;
+		border-radius: 24rpx;
 	}
 
 	.recipe-card {
