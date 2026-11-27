@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.log
+logs/
+data/
+
+# 用户上传的图片不进入 Git，保留种子图片和目录占位文件
+uploads/*
+!uploads/.gitkeep
+!uploads/seed/
+!uploads/seed/*

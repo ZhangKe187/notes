@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小张便签 - 待办清单与菜谱管理</title>
+  <meta name="description" content="小张便签是一款结合待办清单与菜谱管理的微信小程序，支持照片图文菜谱、食材清单、收藏与数据统计。" />
+  <meta name="theme-color" content="#FA9C2B" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="小张便签" />
+  <meta property="og:title" content="小张便签 - 待办清单与菜谱管理" />
+  <meta property="og:description" content="待办清单 × 菜谱管理，一个小程序全搞定。" />
+  <meta property="og:url" content="https://corezhang.com/" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="小张便签首页">
+        <svg class="brand-logo" viewBox="0 0 64 64" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FA9C2B" />
+              <stop offset="100%" stop-color="#E8820C" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="14" fill="url(#brandGradient)" />
+          <rect x="17" y="12" width="30" height="40" rx="4" fill="#fff" opacity="0.95" />
+          <rect x="23" y="20" width="18" height="3" rx="1.5" fill="#FA9C2B" />
+          <rect x="23" y="28" width="18" height="3" rx="1.5" fill="#E8820C" />
+          <rect x="23" y="36" width="12" height="3" rx="1.5" fill="#94a3b8" />
+        </svg>
+        <span class="brand-name">小张便签</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="打开导航菜单">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="#features">功能</a>
+        <a href="#entries">入口</a>
+        <a href="#about">关于</a>
+        <a class="btn btn-primary btn-sm" href="https://admin.corezhang.com">进入后台</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <span class="badge">微信小程序 + Web 后台</span>
+          <h1>待办清单 × 菜谱管理<br />一个小程序全搞定</h1>
+          <p class="hero-desc">
+            记录每天要做的事，收藏想做的菜。图文菜谱、食材清单、分类整理与使用统计，
+            都放在一个顺手的地方。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://admin.corezhang.com">进入后台管理</a>
+            <button class="btn btn-ghost" type="button" data-open-qr>扫码使用小程序</button>
+          </div>
+          <ul class="hero-points">
+            <li>无需安装 App</li>
+            <li>微信一键登录</li>
+            <li>数据实时同步</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-header">
+                <span class="phone-title">今日待办</span>
+                <span class="phone-date" data-today>今天</span>
+              </div>
+              <div class="todo-item done">
+                <span class="todo-check">✓</span>
+                <span class="todo-text">去菜市场买食材</span>
+              </div>
+              <div class="todo-item">
+                <span class="todo-check"></span>
+                <span class="todo-text">整理本周菜谱</span>
+              </div>
+              <div class="todo-item">
+                <span class="todo-check"></span>
+                <span class="todo-text">给晚饭拍照存档</span>
+              </div>
+              <div class="phone-card">
+                <div class="phone-card-cover"></div>
+                <div class="phone-card-body">
+                  <strong>番茄牛腩</strong>
+                  <span>家常菜 · 40 分钟</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-glow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 功能 -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">核心功能</span>
+          <h2>该记的都记下，想找的一下找到</h2>
+          <p>轻量、够用，不堆功能。</p>
+        </div>
+
+        <div class="grid grid-4">
+          <article class="card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" />
+                <path d="m8.5 13 2 2 4-4.5" />
+              </svg>
+            </div>
+            <h3>待办清单</h3>
+            <p>新增、编辑、勾选完成，进行中与已完成分开看，永远不会漏掉一件小事。</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19h16" />
+                <path d="M6 19v-4a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4" />
+                <path d="M12 9V4" />
+                <circle cx="12" cy="3.5" r="1" />
+              </svg>
+            </div>
+            <h3>菜谱管理</h3>
+            <p>分类、封面、食材清单、图文步骤一应俱全，后台编辑好，小程序立即看到。</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.5 4.7 13a4.5 4.5 0 0 1 6.4-6.3l.9.9.9-.9a4.5 4.5 0 1 1 6.4 6.3Z" />
+              </svg>
+            </div>
+            <h3>收藏夹</h3>
+            <p>看到喜欢的菜谱点一下收藏，随时在「我的收藏」里翻出来照着做。</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20V10" />
+                <path d="M10 20V4" />
+                <path d="M16 20v-7" />
+                <path d="M22 20H2" />
+              </svg>
+            </div>
+            <h3>数据统计</h3>
+            <p>近 7 天活跃趋势、菜谱访问排行，后台一眼看清哪些内容真的被使用。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 入口 -->
+    <section class="section section-muted" id="entries">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">快速入口</span>
+          <h2>从这里开始</h2>
+          <p>后端接口、内容后台与小程序，各有各的入口。</p>
+        </div>
+
+        <div class="grid grid-3">
+          <a class="entry reveal" href="https://admin.corezhang.com">
+            <div class="entry-top">
+              <span class="entry-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 9h18" />
+                  <path d="M8 4v5" />
+                </svg>
+              </span>
+              <span class="entry-arrow">→</span>
+            </div>
+            <h3>后台管理</h3>
+            <p>编辑菜谱、管理分类、查看用户与统计数据。</p>
+            <span class="entry-host">admin.corezhang.com</span>
+          </a>
+
+          <a class="entry reveal" href="https://api.corezhang.com/api/health" rel="noopener">
+            <div class="entry-top">
+              <span class="entry-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v4" />
+                  <path d="M12 17v4" />
+                  <path d="M3 12h4" />
+                  <path d="M17 12h4" />
+                  <circle cx="12" cy="12" r="4" />
+                </svg>
+              </span>
+              <span class="entry-arrow">→</span>
+            </div>
+            <h3>接口服务</h3>
+            <p>小程序使用的后端 API，可打开健康检查确认服务状态。</p>
+            <span class="entry-host">api.corezhang.com</span>
+          </a>
+
+          <button class="entry entry-button reveal" type="button" data-open-qr>
+            <div class="entry-top">
+              <span class="entry-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <path d="M14 14h3v3h-3z" />
+                  <path d="M21 21h-3" />
+                  <path d="M21 14v3" />
+                </svg>
+              </span>
+              <span class="entry-arrow">→</span>
+            </div>
+            <h3>小程序</h3>
+            <p>微信扫码或搜索「小张便签」，直接在手机上使用。</p>
+            <span class="entry-host">微信小程序</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于 -->
+    <section class="section" id="about">
+      <div class="container about">
+        <div class="reveal">
+          <span class="section-tag">关于</span>
+          <h2>一个小而完整的个人项目</h2>
+          <p class="about-text">
+            小张便签最初只是想把「每天要做的事」和「想做的菜」放在一起。
+            它由三个部分组成：微信小程序客户端、内容管理后台和一个自建的 Node.js 后端。
+            没有广告，也没有多余的社交功能。
+          </p>
+          <p class="about-text">
+            如果你在使用中遇到问题，或者想提一个建议，欢迎通过小程序内的「联系客服」告诉我。
+          </p>
+        </div>
+
+        <dl class="about-stats reveal">
+          <div>
+            <dt>3</dt>
+            <dd>端形态：小程序 / 后台 / API</dd>
+          </div>
+          <div>
+            <dt>9</dt>
+            <dd>张数据表支撑全部功能</dd>
+          </div>
+          <div>
+            <dt>100%</dt>
+            <dd>自建部署，不依赖第三方服务</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="footerGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FA9C2B" />
+              <stop offset="100%" stop-color="#E8820C" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="14" fill="url(#footerGradient)" />
+          <rect x="17" y="12" width="30" height="40" rx="4" fill="#fff" opacity="0.95" />
+          <rect x="23" y="20" width="18" height="3" rx="1.5" fill="#FA9C2B" />
+          <rect x="23" y="28" width="18" height="3" rx="1.5" fill="#E8820C" />
+          <rect x="23" y="36" width="12" height="3" rx="1.5" fill="#94a3b8" />
+        </svg>
+        <div>
+          <strong>小张便签</strong>
+          <p>待办清单与菜谱管理</p>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="https://admin.corezhang.com">后台管理</a>
+        <a href="https://api.corezhang.com/api/health">接口服务</a>
+        <a href="#features">功能</a>
+        <a href="#about">关于</a>
+      </nav>
+
+      <div class="footer-meta">
+        <span>© <span data-year>2026</span> 小张便签</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">ICP 备案号（鄂ICP备2025093865号）</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 小程序二维码弹层 -->
+  <div class="qr-modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="qr-backdrop" data-close-qr></div>
+    <div class="qr-panel" role="document">
+      <button class="qr-close" type="button" aria-label="关闭" data-close-qr>&times;</button>
+      <h2 id="qrTitle">扫码使用小程序</h2>
+      <p class="qr-desc">用微信扫一扫，或在微信里搜索「小张便签」。</p>
+      <div class="qr-frame">
+        <img id="qrImage" src="assets/miniprogram-qr.png" alt="小张便签小程序码" width="220" height="220" />
+      </div>
+      <p class="qr-hint" id="qrHint" hidden>小程序码暂未上传，请直接在微信中搜索「小张便签」。</p>
+      <p class="qr-tip">微信 → 发现 → 小程序 → 搜索「小张便签」</p>
+    </div>
+  </div>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "xiaozhang-notes-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小张便签后端服务：待办清单 + 菜谱 + 用户 + 埋点统计",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "node --watch src/app.js",
+    "start": "node src/app.js",
+    "init-db": "node src/initDb.js",
+    "set-admin-password": "node scripts/set-admin-password.js",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "mysql2": "^3.11.5"
+  }
+}
