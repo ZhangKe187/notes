@@ -617,6 +617,10 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* ---------------- 功能卡片 ---------------- */
 
 .card {
@@ -1091,7 +1095,8 @@ button {
   }
 
   .grid-4,
-  .grid-3 {
+  .grid-3,
+  .grid-2 {
     grid-template-columns: minmax(0, 1fr);
   }
 
